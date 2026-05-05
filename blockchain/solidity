@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.0;
+
+contract Authentication {
+
+    struct User {
+        string passwordHash;
+        bool isRegistered;
+        bool mfaEnabled;
+        uint8 failedAttempts;
+        bool isLocked;
+    }
+
+    mapping(address => User) private users;
+
+    event UserRegistered(address user);
+    event LoginAttempt(address user, bool success);
+    event AccountLocked(address user);
+
+    function register(string memory _passwordHash, bool _mfaEnabled) public {
+        require(!users[msg.sender].isRegistered, "User already registered");
+        users[msg.sender] = User({
+            passwordHash: _passwordHash,
+            isRegistered: true,
+            mfaEnabled: _mfaEnabled,
+            failedAttempts: 0,
+            isLocked: false
+        });
+        emit UserRegistered(msg.sender);
+    }
+
+    function login(string memory _passwordHash) public returns (bool) {
+        require(users[msg.sender].isRegistered, "User not registered");
+        require(!users[msg.sender].isLocked, "Account is locked due to multiple failed attempts. Please contact support.");
+
+        bool isSuccess = keccak256(abi.encodePacked(users[msg.sender].passwordHash)) == keccak256(abi.encodePacked(_passwordHash));
+
+        if (isSuccess) {
+            users[msg.sender].failedAttempts = 0; // Reset on success
+            emit LoginAttempt(msg.sender, true);
+            return true;
+        } else {
+            users[msg.sender].failedAttempts += 1;
+            emit LoginAttempt(msg.sender, false);
+            if (users[msg.sender].failedAttempts >= 3) {
+                users[msg.sender].isLocked = true;
+                emit AccountLocked(msg.sender);
+            }
+            return false;
+        }
+    }
+
+    function getUserStatus() public view returns (bool isRegistered, bool mfaEnabled, bool isLocked, uint8 failedAttempts) {
+        User memory user = users[msg.sender];
+        return (user.isRegistered, user.mfaEnabled, user.isLocked, user.failedAttempts);
+    }
+}

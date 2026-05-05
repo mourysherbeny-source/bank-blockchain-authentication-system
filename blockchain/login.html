@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <ul class="alerts">
+            {% for message in messages %}
+            <li
+                class="alert {% if 'FRAUD' in message or 'Invalid' in message or 'Insufficient' in message or 'Error' in message or 'failed' in message %}alert-error{% else %}alert-success{% endif %}">
+                {{ message }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+
+
+        <h2>Net Bank </h2>
+        <p class="text-center text-muted mb-4">Sign in to access your blockchain-secured account.</p>
+
+        <form method="POST" action="/login">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Enter your username" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Enter your password" required>
+            </div>
+            <button type="submit">Login to Account</button>
+        </form>
+
+        <div class="mt-4 text-center">
+            <p class="text-sm text-muted mb-2">Don't have an account yet?</p>
+            <a href="/register">Register a new account</a>
+        </div>
+    </div>
+</body>
+
+</html>

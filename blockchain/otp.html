@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Verification</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class=" container">
+    
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <ul class="alerts">
+        {% for message in messages %}
+        <li
+            class="alert {% if 'FRAUD' in message or 'Invalid' in message or 'Insufficient' in message or 'Error' in message or 'failed' in message %}alert-error{% else %}alert-success{% endif %}">
+            {{ message }}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    {% endwith %}
+   
+
+    <h2>2-Step Verification</h2>
+    <p class="text-center text-muted mb-4">Your login OTP is shown below. It expires in 5 minutes.</p>
+
+    <div class="otp-code">{{ otp }}</div>
+
+    <form method="POST" action="/verify-otp">
+        <div class="form-group">
+            <label>Type the OTP exactly as shown above</label>
+            <input type="text" id="otp" name="otp" inputmode="numeric" pattern="[0-9]{6}" required maxlength="6"
+                placeholder="000000">
+        </div>
+        <button type="submit">Verify & Login</button>
+    </form>
+
+    <div class="mt-4 text-center">
+        <a href="/login">Cancel and return to login</a>
+    </div>
+    </div>
+    </body>
+
+</html>

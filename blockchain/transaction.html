@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Ledger</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="container container-large">
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <ul class="alerts">
+            {% for message in messages %}
+            <li
+                class="alert {% if 'FRAUD' in message or 'Invalid' in message or 'Insufficient' in message or 'Error' in message or 'failed' in message %}alert-error{% else %}alert-success{% endif %}">
+                {{ message }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+
+
+        <h2>Net Bank</h2>
+        <p class="text-center text-muted mb-4">Welcome, {{ username }}. Here is your blockchain transaction history.</p>
+
+        <div class="text-center mb-4">
+            <a href="/dashboard">&larr; Back to Dashboard</a>
+        </div>
+
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Sender</th>
+                        <th>Receiver</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in transactions %}
+                    <tr>
+                        <td class="text-muted">{{ tx.timestamp }}</td>
+                        <td><strong>{{ tx.sender }}</strong></td>
+                        <td><strong>{{ tx.receiver }}</strong></td>
+                        <td style="color: var(--success-color); font-weight: 600;">${{ "{:,}".format(tx.amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if not transactions %}
+        <div class="text-center text-muted mt-4">
+            <p>No transactions found on the blockchain.</p>
+        </div>
+        {% endif %}
+
+    </div>
+</body>
+
+</html>
